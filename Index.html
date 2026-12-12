@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0c14">
+<title>Countdown to 2027</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0c14;--panel:#131522;--muted:#969bb2;--text:#f5f6ff;--accent:#9b8cff;--accent2:#54d6c8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#222044 0,transparent 55%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{width:min(760px,100%);text-align:center}.eyebrow{display:inline-flex;gap:8px;align-items:center;color:#c2bcff;font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}.dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px var(--accent2)}h1{margin:18px 0 8px;font-size:clamp(2rem,7vw,4.4rem);line-height:1.05;letter-spacing:-.055em} .subtitle{margin:0;color:var(--muted);font-size:clamp(.95rem,2.4vw,1.1rem)}
+.timer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:42px 0 32px}.unit{padding:clamp(16px,4vw,28px) 10px;border:1px solid #ffffff12;border-radius:20px;background:linear-gradient(145deg,#191b2c,#11131e);box-shadow:0 16px 40px #0003;min-width:0}.number{font-variant-numeric:tabular-nums;font-size:clamp(2.2rem,8vw,4.4rem);line-height:1;font-weight:750;letter-spacing:-.06em;background:linear-gradient(135deg,#fff 20%,#bdb4ff);-webkit-background-clip:text;background-clip:text;color:transparent}.label{margin-top:12px;color:var(--muted);font-size:.76rem;font-weight:650;letter-spacing:.13em;text-transform:uppercase}.progress-wrap{text-align:left;padding:0 2px}.progress-meta{display:flex;justify-content:space-between;gap:12px;margin-bottom:11px;color:var(--muted);font-size:.82rem}.progress-meta strong{color:#e7e5ff;font-weight:600}.track{height:9px;border-radius:99px;background:#ffffff12;overflow:hidden}.bar{height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,var(--accent),var(--accent2));box-shadow:0 0 18px #9b8cff66;transition:width .5s linear}.foot{margin-top:30px;color:#686d83;font-size:.78rem}.done{color:var(--accent2)}
+@media(max-width:520px){body{padding:20px}.timer{gap:9px;margin:32px 0 28px}.unit{border-radius:15px;padding:18px 5px}.label{font-size:.65rem;letter-spacing:.08em}.progress-meta{font-size:.74rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow"><span class="dot" aria-hidden="true"></span> The year ahead</div>
+  <h1>Countdown to 2027</h1>
+  <p class="subtitle">Until December 31, 2026 · 23:59:59</p>
+  <section class="timer" aria-label="Time remaining">
+    <div class="unit"><div class="number" id="days">—</div><div class="label">Days</div></div>
+    <div class="unit"><div class="number" id="hours">—</div><div class="label">Hours</div></div>
+    <div class="unit"><div class="number" id="minutes">—</div><div class="label">Minutes</div></div>
+    <div class="unit"><div class="number" id="seconds">—</div><div class="label">Seconds</div></div>
+  </section>
+  <div class="progress-wrap">
+    <div class="progress-meta"><span>Time remaining</span><strong id="percent">—</strong></div>
+    <div class="track" role="progressbar" aria-label="Time remaining in 2026" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="bar" id="bar"></div></div>
+  </div>
+  <p class="foot" id="note">A little closer with every second.</p>
+</main>
+<script>
+(() => {
+  // Local device time is used consistently for the target and year boundaries.
+  const target = new Date(2026, 11, 31, 23, 59, 59, 0).getTime();
+  const start = new Date(2026, 0, 1, 0, 0, 0, 0).getTime();
+  const els = {days:document.getElementById('days'),hours:document.getElementById('hours'),minutes:document.getElementById('minutes'),seconds:document.getElementById('seconds')};
+  const bar = document.getElementById('bar'), percent = document.getElementById('percent'), track = document.querySelector('[role="progressbar"]'), note = document.getElementById('note');
+  function update(){
+    const now=Date.now(), remaining=Math.max(0,target-now), total=Math.floor(remaining/1000);
+    els.days.textContent=Math.floor(total/86400).toLocaleString();
+    els.hours.textContent=String(Math.floor(total%86400/3600)).padStart(2,'0');
+    els.minutes.textContent=String(Math.floor(total%3600/60)).padStart(2,'0');
+    els.seconds.textContent=String(total%60).padStart(2,'0');
+    const ratio=Math.max(0,Math.min(1,(target-now)/(target-start)));
+    const pct=ratio*100;
+    bar.style.width=pct+'%'; percent.textContent=pct.toFixed(2)+'%'; track.setAttribute('aria-valuenow',pct.toFixed(2));
+    if(remaining===0){note.textContent='Happy New Year!';note.classList.add('done');}
+  }
+  update(); setInterval(update,250);
+})();
+</script>
+</body>
+</html>
